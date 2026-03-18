@@ -1,0 +1,101 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bonicare-worker
+  labels:
+    app: bonicare-worker
+    version: v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: bonicare-worker
+  template:
+    metadata:
+      labels:
+        app: bonicare-worker
+        version: v1
+    spec:
+      containers:
+      - name: worker
+        image: bonicare/backend:latest
+        command: ["npm", "run", "worker"]
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: MONGODB_URI
+          valueFrom:
+            secretKeyRef:
+              name: bonicare-secrets
+              key: mongodb-uri
+        - name: REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: bonicare-secrets
+              key: redis-url
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: bonicare-secrets
+              key: jwt-secret
+        - name: JWT_REFRESH_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: bonicare-secrets
+              key: jwt-refresh-secret
+        - name: SMTP_HOST
+          valueFrom:
+            secretKeyRef:
+              name: bonicare-secrets
+              key: smtp-host
+        - name: SMTP_USER
+          valueFrom:
+            secretKeyRef:
+              name: bonicare-secrets
+              key: smtp-user
+        - name: SMTP_PASS
+          valueFrom:
+            secretKeyRef:
+              name: bonicare-secrets
+              key: smtp-pass
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: bonicare-secrets
+              key: aws-access-key-id
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: bonicare-secrets
+              key: aws-secret-access-key
+        - name: AWS_BUCKET
+          valueFrom:
+            secretKeyRef:
+              name: bonicare-secrets
+              key: aws-bucket
+        - name: ENCRYPTION_KEY
+          valueFrom:
+            secretKeyRef:
+              name: bonicare-secrets
+              key: encryption-key
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        volumeMounts:
+        - name: logs
+          mountPath: /app/logs
+        - name: uploads
+          mountPath: /app/uploads
+      volumes:
+      - name: logs
+        persistentVolumeClaim:
+          claimName: bonicare-logs-pvc
+      - name: uploads
+        persistentVolumeClaim:
+          claimName: bonicare-uploads-pvc
+      imagePullSecrets:
+      - name: bonicare-registry-secret
