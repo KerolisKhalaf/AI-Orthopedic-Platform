@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { authenticate, requirePatient, requireDoctor } from '@/middlewares/auth';
-import { validateAppointmentBooking, validatePagination, validateObjectId } from '@/middlewares/validation';
+import { authenticate, requirePatient, requireDoctor } from '../middlewares/auth';
+import { validateAppointmentBooking, validatePagination, validateObjectId } from '../middlewares/validation';
 
 const router = Router();
 
